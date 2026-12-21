@@ -1,0 +1,85 @@
+<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><title>BTY 5.3 STUDIO</title><link rel="stylesheet" href="assets/style.css"/></head><body><header class="topbar"><div class="topbar-inner"><a class="brand" href="index.html">🌐 BTY 5.3 STUDIO • Ağlar ve İletişim</a><nav class="nav-links"><a href="index.html" class="">Ana Sayfa</a>
+<a href="aglar.html" class="">1. Ağlar & Topoloji Lab</a>
+<a href="baglanti.html" class="active">2. Bağlantı & 5G/Fiber Lab</a>
+<a href="internet.html" class="">3. Arama & Doğrulama Lab</a>
+<a href="oyun_merkezi.html" class="">Oyun & Öğretmen Paneli</a></nav><div class="status-bar"><span class="xp-chip" id="top-user">Öğrenci (5-A)</span><span class="xp-chip" id="top-xp">XP: 0 | Rozet: 0</span><button class="btn btn-outline" style="padding:4px 9px;font-size:0.78rem;" onclick="resetAllWithPin()">Sıfırla</button></div></div></header><main class="container">
+  <section class="card">
+    <span class="badge">BTY.5.3.2 • Geniş Konu Anlatımı + Simülasyon 1 &amp; 2</span>
+    <h1>2. Bilgisayar Ağ Türleri ve Bağlanma Yöntemleri</h1>
+    <div class="lesson-box">
+      <h3>Geniş Konu Anlatımı</h3>
+      <p>Bağlantılar fiziksel ortama göre <strong>kablolu</strong> (bakır Ethernet, fiber optik) ve <strong>kablosuz</strong> (Wi-Fi, Bluetooth, 4G/5G) olarak ayrılır. Fiber ışık hızına yakın aktarım sunarken, Wi-Fi duvar ve mesafeden etkilenir. Mobil veri bittiğinde Wi-Fi veya kablolu erişim alternatifleri değerlendirilir.</p>
+    </div>
+    <div class="transition-banner">
+      <span>➡️ Etkinlik Geçişi: Etkinlik 3 (Bağlantı Dedektifleri) &amp; Sinyal Laboratuvarı</span>
+      <button class="btn btn-accent" onclick="setTech('eth')">Ethernet Testi</button>
+    </div>
+    <div class="sim-box">
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+        <button class="btn btn-accent" onclick="setTech('eth')">Kablolu Ethernet</button>
+        <button class="btn btn-primary" onclick="setTech('wifi')">Kablosuz Wi-Fi</button>
+        <button class="btn btn-gold" onclick="setTech('mob')">Mobil Veri (4G/5G)</button>
+      </div>
+      <canvas id="sigCanvas" width="1160" height="200"></canvas>
+      <div class="controls-row">
+        <label>Mesafe (m): <input id="r-dist" type="range" min="5" max="80" value="25" oninput="drawSig()" /></label>
+        <label>Duvar: <input id="r-wall" type="range" min="0" max="5" value="2" oninput="drawSig()" /></label>
+        <label>Kota (%): <input id="r-quota" type="range" min="0" max="100" value="40" oninput="drawSig()" /></label>
+        <span id="sig-note" style="color:#fde047;font-weight:700;"></span>
+      </div>
+    </div>
+
+    <div class="transition-banner">
+      <span>➡️ Etkinlik Geçişi: Etkinlik 4 (Bağlantı Eşleştirme — Dosya İndirme Süresi)</span>
+      <button class="btn btn-gold" onclick="calcTransfer()">Süreyi Hesapla</button>
+    </div>
+    <div class="sim-box">
+      <strong>🎬 Simülasyon 2: Dosya Boyutu &amp; Bağlantı Hızı (1 GB EBA Paketi)</strong>
+      <div class="controls-row">
+        <label>Hız (Mbps): <input id="r-spd" type="range" min="10" max="1000" value="100" oninput="calcTransfer()" /></label>
+        <span id="dl-out" style="color:#99f6e4;font-weight:700;"></span>
+      </div>
+    </div>
+  </section>
+  <section class="grid-2">
+    <div class="card">
+      <h2>Senaryo Eşleştirme</h2>
+      <p>Sabit laboratuvar bilgisayarında düşük gecikmeli ders yayını için hangisi uygundur?</p>
+      <button class="quiz-option" onclick="ansBag(this,true)">Kablolu Ethernet / Fiber</button>
+      <button class="quiz-option" onclick="ansBag(this,false)">Kısa menzilli Bluetooth</button>
+      <p id="bag-fb" style="font-weight:700;"></p>
+    </div>
+    <div class="card">
+      <h2>Kıyaslama Matrisi</h2>
+      <table>
+        <tr><th>Yöntem</th><th>Avantaj</th><th>Sınır</th></tr>
+        <tr><td>Ethernet</td><td>Kararlılık &amp; hız</td><td>Kablo mesafesi</td></tr>
+        <tr><td>Wi-Fi</td><td>Esneklik</td><td>Duvar/parazit</td></tr>
+        <tr><td>4G/5G</td><td>Geniş kapsama</td><td>Kota/maliyet</td></tr>
+      </table>
+    </div>
+  </section>
+</main><footer>5. Sınıf BTY.5.3 STUDIO (6 Ders Saati • TYMM • EBA/TÜBİTAK/BTK Kaynaklı) • Öğretmen Fikret Çifçi tarafından yapay zeka ile hazırlanmıştır • M. Emin Saraç Anadolu İmam Hatip Lisesi</footer><script src="assets/app.js"></script><script>
+let tech="wifi";
+const rDist=document.getElementById("r-dist"), rWall=document.getElementById("r-wall"), rQuota=document.getElementById("r-quota"), rSpd=document.getElementById("r-spd");
+function setTech(t){tech=t;drawSig();addXP(5,"Sinyal Testçisi","baglanti","Teknoloji: "+t);}
+function drawSig(){
+  const dist=+rDist.value, wall=+rWall.value, quota=+rQuota.value;
+  let q=100;
+  if(tech==="wifi") q=Math.max(5,100-dist*0.8-wall*14);
+  if(tech==="mob") q=quota<=0?10:Math.max(25,90-wall*5);
+  const c=document.getElementById("sigCanvas"), ctx=c.getContext("2d"); ctx.clearRect(0,0,c.width,c.height);
+  ctx.fillStyle="#1e293b"; ctx.fillRect(30,24,1100,152);
+  ctx.fillStyle=q>60?"#22c55e":q>30?"#f59e0b":"#ef4444"; ctx.fillRect(50,56,q*10.2,44);
+  ctx.fillStyle="#fff"; ctx.font="bold 22px sans-serif"; ctx.fillText("Kalite: %"+Math.round(q)+" ("+tech.toUpperCase()+")",65,86);
+  ctx.font="15px sans-serif"; ctx.fillText("Mesafe: "+dist+"m | Duvar: "+wall+" | Kota: %"+quota,65,146);
+  document.getElementById("sig-note").textContent=(tech==="mob"&&quota<15)?"Kota kritik! Wi-Fi'ye geç.":"Bağlantı senaryosu uygun.";
+}
+function calcTransfer(){
+  const mbps=+rSpd.value; const sec=(8192/mbps).toFixed(1);
+  document.getElementById("dl-out").textContent=mbps+" Mbps ile 1 GB dosya yaklaşık "+sec+" sn sürer.";
+  addXP(5,"Hız Analisti","baglanti",mbps+" Mbps");
+}
+function ansBag(b,ok){b.classList.add(ok?"correct":"wrong");document.getElementById("bag-fb").textContent=ok?"Doğru! (+20 XP)":"Tekrar dene.";if(ok)addXP(20,"Bağlantı Dedektifi","baglanti","Senaryo doğru");}
+drawSig(); calcTransfer();
+</script></body></html>

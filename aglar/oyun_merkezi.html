@@ -1,0 +1,140 @@
+<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><title>BTY 5.3 STUDIO - Oyun Merkezi</title><link rel="stylesheet" href="assets/style.css"/></head><body>
+<header class="topbar"><div class="topbar-inner"><a class="brand" href="index.html">🌐 BTY 5.3 STUDIO • Ağlar ve İletişim</a><nav class="nav-links"><a href="index.html">Ana Sayfa</a><a href="aglar.html">1. Ağlar &amp; Topoloji Lab</a><a href="baglanti.html">2. Bağlantı &amp; 5G/Fiber Lab</a><a href="internet.html">3. Arama &amp; Doğrulama Lab</a><a href="oyun_merkezi.html" class="active">Oyun &amp; Öğretmen Paneli</a></nav><div class="status-bar"><span class="xp-chip" id="top-user">Öğrenci (5-A)</span><span class="xp-chip" id="top-xp">XP: 0 | Rozet: 0</span><button class="btn btn-outline" style="padding:4px 9px;font-size:0.78rem;" onclick="resetAllWithPin()">Sıfırla</button></div></div></header>
+<main class="container">
+  <section class="card">
+    <span class="badge">Gerçek Etkileşimli Oyun • CSV • A4 Rubrik</span>
+    <h1>Oyun Merkezi ve Öğretmen Paneli</h1>
+    <div class="no-print" style="display:flex;flex-wrap:wrap;gap:10px;">
+      <button class="btn btn-accent" onclick="exportCSV()">📥 CSV Rapor İndir</button>
+      <button class="btn btn-primary" onclick="window.print()">🖨️ A4 Rubrik Yazdır</button>
+      <button class="btn btn-outline" onclick="resetAllWithPin()">🔒 Şifreli Sıfırla (1234)</button>
+    </div>
+
+    <div class="sim-box no-print" style="margin-top:16px;">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+        <strong>🎮 Paket Avcısı (Yön Tuşları / Dokunmatik: Güvenli Paketleri Topla, Virüslü/Kayıp Paketlerden Kaç!)</strong>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-accent" onclick="startGame()">Oyunu Başlat (30 sn)</button>
+          <button class="btn btn-outline" style="color:#fff;" onclick="moveLane(-1)">◀ Sol</button>
+          <button class="btn btn-outline" style="color:#fff;" onclick="moveLane(1)">Sağ ▶</button>
+        </div>
+      </div>
+      <canvas id="gameCanvas" width="1160" height="300"></canvas>
+      <p id="game-hud" style="margin:8px 0 0;color:#99f6e4;font-weight:700;">Durum: Başlatmak için butona basın • Puan: 0 • Can: 3 • Süre: 30s</p>
+    </div>
+
+    <div class="sim-box no-print" style="margin-top:16px;">
+      <h3>⏱️ Hızlı Bilgi Yarışı</h3>
+      <p id="g-q"></p><div id="g-opts"></div><p id="g-stat" style="color:#fde047;font-weight:700;"></p>
+    </div>
+    <h2 style="margin-top:22px;">Son Etkinlik Geçmişi</h2>
+    <table id="hist-tbl"><tr><th>Saat</th><th>Modül</th><th>XP</th><th>Not</th></tr></table>
+  </section>
+</main>
+<footer>5. Sınıf BTY.5.3 STUDIO (6 Ders Saati • TYMM • EBA/TÜBİTAK/BTK Kaynaklı) • Öğretmen Fikret Çifçi tarafından yapay zeka ile hazırlanmıştır • M. Emin Saraç Anadolu İmam Hatip Lisesi</footer>
+<script src="assets/app.js"></script>
+<script>
+const gcv = document.getElementById("gameCanvas"), gctx = gcv.getContext("2d");
+const lanes = [190, 420, 650, 880];
+let laneIdx = 1, items = [], score = 0, lives = 3, timeLeft = 30, running = false, loopId = null, tickId = null, spawnTimer = 0;
+
+function moveLane(dir) {
+  laneIdx = Math.max(0, Math.min(lanes.length - 1, laneIdx + dir));
+  drawGame();
+}
+window.addEventListener("keydown", (e) => {
+  if (!running) return;
+  if (e.key === "ArrowLeft") { e.preventDefault(); moveLane(-1); }
+  if (e.key === "ArrowRight") { e.preventDefault(); moveLane(1); }
+});
+function startGame() {
+  cancelAnimationFrame(loopId); clearInterval(tickId);
+  items = []; score = 0; lives = 3; timeLeft = 30; laneIdx = 1; running = true; spawnTimer = 0;
+  document.getElementById("game-hud").textContent = "Oyun başladı! Puan: 0 • Can: 3 • Süre: 30s";
+  tickId = setInterval(() => {
+    timeLeft--;
+    if (timeLeft <= 0 || lives <= 0) { endGame(); }
+    else { updateHud(); }
+  }, 1000);
+  gameLoop();
+}
+function endGame() {
+  running = false; cancelAnimationFrame(loopId); clearInterval(tickId);
+  const bonus = Math.max(10, Math.min(60, Math.round(score / 2)));
+  addXP(bonus, "Paket Avcısı Şampiyonu", "oyun", "Skor: " + score);
+  document.getElementById("game-hud").textContent = "Oyun Bitti! Skor: " + score + " • +" + bonus + " XP eklendi.";
+  renderHist();
+}
+function updateHud() {
+  document.getElementById("game-hud").textContent = "Puan: " + score + " • Can: " + lives + " • Süre: " + timeLeft + "s";
+}
+function gameLoop() {
+  if (!running) return;
+  spawnTimer++;
+  if (spawnTimer % 36 === 0) {
+    const isVirus = Math.random() < 0.34;
+    const l = Math.floor(Math.random() * lanes.length);
+    items.push({ lane: l, y: 20, speed: 3.4 + Math.random() * 2.2, virus: isVirus, label: isVirus ? "VIR" : "PKT" });
+  }
+  const playerY = 250;
+  items.forEach(it => { it.y += it.speed; });
+  items = items.filter(it => {
+    if (Math.abs(it.y - playerY) < 26 && it.lane === laneIdx) {
+      if (it.virus) { lives--; score = Math.max(0, score - 10); }
+      else { score += 15; }
+      updateHud();
+      return false;
+    }
+    return it.y < gcv.height + 20;
+  });
+  drawGame();
+  loopId = requestAnimationFrame(gameLoop);
+}
+function drawGame() {
+  gctx.clearRect(0, 0, gcv.width, gcv.height);
+  gctx.strokeStyle = "#1e293b"; gctx.lineWidth = 2;
+  lanes.forEach(x => { gctx.beginPath(); gctx.moveTo(x, 0); gctx.lineTo(x, gcv.height); gctx.stroke(); });
+  items.forEach(it => {
+    const x = lanes[it.lane];
+    gctx.fillStyle = it.virus ? "#ef4444" : "#22c55e";
+    gctx.beginPath(); gctx.arc(x, it.y, 20, 0, Math.PI * 2); gctx.fill();
+    gctx.fillStyle = "#0f172a"; gctx.font = "bold 11px sans-serif"; gctx.textAlign = "center"; gctx.fillText(it.label, x, it.y + 4);
+  });
+  const px = lanes[laneIdx];
+  gctx.fillStyle = "#38bdf8"; gctx.fillRect(px - 34, 232, 68, 34);
+  gctx.fillStyle = "#0f172a"; gctx.font = "bold 13px sans-serif"; gctx.textAlign = "center"; gctx.fillText("ROUTER", px, 254);
+}
+drawGame();
+
+const gQs = [
+  {q:"Dış hat sinyalini dönüştüren cihaz?",o:["Modem","Tarayıcı","Klavye"],a:0},
+  {q:"Üniversite alan adı uzantısı?",o:[".edu",".com",".biz"],a:0},
+  {q:"Kısa menzilli kablosuz (PAN)?",o:["Bluetooth","Fiber","Uydu"],a:0},
+  {q:"Resmî kurum uzantısı?",o:[".gov",".tv",".me"],a:0}
+];
+let gi = 0, gScore = 0;
+function renderGQ() {
+  const it = gQs[gi % gQs.length];
+  document.getElementById("g-q").textContent = "Soru " + (gi % gQs.length + 1) + ": " + it.q;
+  const box = document.getElementById("g-opts"); box.innerHTML = "";
+  it.o.forEach((opt, i) => {
+    const b = document.createElement("button"); b.className = "quiz-option"; b.textContent = opt;
+    b.onclick = () => {
+      if (i === it.a) { gScore += 25; addXP(25, "Şampiyon", "oyun", "Yarış doğru"); document.getElementById("g-stat").textContent = "Doğru! Skor: " + gScore; }
+      else document.getElementById("g-stat").textContent = "Yanlış.";
+      gi++; setTimeout(renderGQ, 700);
+    };
+    box.appendChild(b);
+  });
+}
+function renderHist() {
+  const st = loadState(); const tbl = document.getElementById("hist-tbl");
+  tbl.innerHTML = "<tr><th>Saat</th><th>Modül</th><th>XP</th><th>Not</th></tr>";
+  (st.history || []).slice(0, 15).forEach(h => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = "<td>" + h.time + "</td><td>" + h.module + "</td><td>+" + h.points + "</td><td>" + h.note + "</td>";
+    tbl.appendChild(tr);
+  });
+}
+renderGQ(); renderHist();
+</script></body></html>

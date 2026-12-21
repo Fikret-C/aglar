@@ -1,0 +1,46 @@
+<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><title>BTY 5.3 STUDIO</title><link rel="stylesheet" href="assets/style.css"/></head><body><header class="topbar"><div class="topbar-inner"><a class="brand" href="index.html">🌐 BTY 5.3 STUDIO • Ağlar ve İletişim</a><nav class="nav-links"><a href="index.html" class="active">Ana Sayfa</a>
+<a href="aglar.html" class="">1. Ağlar & Topoloji Lab</a>
+<a href="baglanti.html" class="">2. Bağlantı & 5G/Fiber Lab</a>
+<a href="internet.html" class="">3. Arama & Doğrulama Lab</a>
+<a href="oyun_merkezi.html" class="">Oyun & Öğretmen Paneli</a></nav><div class="status-bar"><span class="xp-chip" id="top-user">Öğrenci (5-A)</span><span class="xp-chip" id="top-xp">XP: 0 | Rozet: 0</span><button class="btn btn-outline" style="padding:4px 9px;font-size:0.78rem;" onclick="resetAllWithPin()">Sıfırla</button></div></div></header><main class="container">
+  <section class="hero">
+    <div>
+      <span class="badge">5. SINIF • BTY.5.3.1–3 • 6 DERS SAATİ • GENİŞ ANLATIM &amp; ÇOKLU SİMÜLASYON</span>
+      <h1>Bilgisayar Ağları ve İletişim — Etkileşimli Öğrenme Stüdyosu</h1>
+      <p>Her alt başlık için <strong>geniş konu anlatımı</strong>, <strong>etkinlik geçiş bantları</strong>, <strong>birden fazla canlı simülasyon</strong> (paket/TCP, yıldız-halka-mesh topoloji, sinyal/parazit/kota, URL/DNS çözümleme ve arama operatörü laboratuvarı) ve <strong>etkileşimli eşleştirme/test araçları</strong> içerir.</p>
+      <div class="tts-bar">
+        <strong>🔊 Sesli Rehber:</strong>
+        <button class="btn btn-accent" onclick="speakTurkish('BTY 5.3 etkileşimli öğrenme stüdyosuna hoş geldiniz. Her modülde konu anlatımını inceleyin, geçiş bandındaki simülasyonları çalıştırın ve eşleştirme görevlerini tamamlayın.')">Dinle</button>
+        <button class="btn btn-outline" onclick="stopTurkish()">Durdur</button>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;">
+        <a class="btn btn-primary" href="aglar.html">1. Ağlar &amp; Topoloji Lab</a>
+        <a class="btn btn-accent" href="baglanti.html">2. Bağlantı &amp; 5G/Fiber Lab</a>
+        <a class="btn btn-gold" href="internet.html">3. Arama &amp; Doğrulama Lab</a>
+        <a class="btn btn-outline" href="oyun_merkezi.html">🎮 Oyun &amp; Panel</a>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Öğrenci Kaydı &amp; İlerleme</h3>
+      <input id="st-name" type="text" placeholder="Ad Soyad" style="width:100%;padding:9px;border-radius:10px;border:1px solid var(--border);margin-bottom:8px;" />
+      <input id="st-class" type="text" placeholder="Sınıf (Örn: 5-A)" style="width:100%;padding:9px;border-radius:10px;border:1px solid var(--border);margin-bottom:10px;" />
+      <button class="btn btn-primary" onclick="saveProfile()">Kaydet (+15 XP)</button>
+      <p id="st-msg" style="color:var(--accent);font-weight:700;"></p>
+      <div class="lesson-box"><strong>Öğrenme Haritası:</strong> 1) Bileşen &amp; Paket → 2) Topoloji &amp; Ağ Türleri → 3) Kablolu/Kablosuz/5G → 4) DNS, Uzantı &amp; Doğrulama.</div>
+    </div>
+  </section>
+  <section class="grid-3">
+    <div class="card"><span class="badge">2 Simülasyon + Eşleştirme</span><h2>1. Ağlar ve Bileşenleri</h2><p>Paket aktarımı/kaybı simülasyonu, yıldız-halka-mesh topoloji simülatörü, Frayer matrisi ve 6 soruluk banka.</p><a class="btn btn-primary" href="aglar.html">Modüle Geç →</a></div>
+    <div class="card"><span class="badge">2 Simülasyon + Senaryo</span><h2>2. Bağlantı Yöntemleri</h2><p>Sinyal/duvar/kota simülatörü, kablo-dalga hız/gecikme karşılaştırıcısı ve cihaz-bağlantı eşleştirme.</p><a class="btn btn-accent" href="baglanti.html">Modüle Geç →</a></div>
+    <div class="card"><span class="badge">2 Simülasyon + Doğrulama</span><h2>3. Bilgi Kaynakları &amp; Arama</h2><p>DNS/URL çözümleme animasyonu, arama operatörü test laboratuvarı, Ax-3/Sancar/BTK kartları ve 1–5 güven skoru.</p><a class="btn btn-gold" href="internet.html">Modüle Geç →</a></div>
+  </section>
+</main><footer>5. Sınıf BTY.5.3 STUDIO (6 Ders Saati • TYMM • EBA/TÜBİTAK/BTK Kaynaklı) • Öğretmen Fikret Çifçi tarafından yapay zeka ile hazırlanmıştır • M. Emin Saraç Anadolu İmam Hatip Lisesi</footer><script src="assets/app.js"></script><script>
+const st0 = loadState();
+document.getElementById("st-name").value = st0.studentName === "Öğrenci" ? "" : st0.studentName;
+document.getElementById("st-class").value = st0.classNo || "5-A";
+function saveProfile(){
+  const s = loadState(); s.studentName = document.getElementById("st-name").value.trim() || "Öğrenci"; s.classNo = document.getElementById("st-class").value.trim() || "5-A";
+  saveState(s); addXP(15, "Kayıtlı Kaşif", "aglar", "Profil güncellendi");
+  document.getElementById("st-msg").textContent = "Kaydedildi: " + s.studentName + " (" + s.classNo + ")";
+}
+</script></body></html>

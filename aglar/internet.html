@@ -1,0 +1,146 @@
+<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><title>BTY 5.3 STUDIO - 3. Bölüm</title><link rel="stylesheet" href="assets/style.css"/></head><body>
+<header class="topbar"><div class="topbar-inner"><a class="brand" href="index.html">🌐 BTY 5.3 STUDIO • Ağlar ve İletişim</a><nav class="nav-links"><a href="index.html">Ana Sayfa</a><a href="aglar.html">1. Ağlar &amp; Topoloji Lab</a><a href="baglanti.html">2. Bağlantı &amp; 5G/Fiber Lab</a><a href="internet.html" class="active">3. Arama &amp; Doğrulama Lab</a><a href="oyun_merkezi.html">Oyun &amp; Öğretmen Paneli</a></nav><div class="status-bar"><span class="xp-chip" id="top-user">Öğrenci (5-A)</span><span class="xp-chip" id="top-xp">XP: 0 | Rozet: 0</span><button class="btn btn-outline" style="padding:4px 9px;font-size:0.78rem;" onclick="resetAllWithPin()">Sıfırla</button></div></div></header>
+<main class="container">
+  <section class="card">
+    <span class="badge">BTY.5.3.3 • Düzeltilmiş DNS, Arama &amp; Doğrulama Lab</span>
+    <h1>3. İnternette Bilgi Kaynakları ve Arama Yöntemleri</h1>
+    <div class="lesson-box">
+      <h3>Geniş Konu Anlatımı</h3>
+      <p>Tarayıcıya bir adres yazdığınızda <strong>DNS</strong> alan adını (ör. <code>tubitak.gov.tr</code>) sunucu adresine çevirir. Uzantılar (<strong>.gov</strong>, <strong>.edu</strong>, <strong>.org</strong>, <strong>.com</strong>) kaynağın niteliğini gösterir. Güvenilir bilgi için yazar, tarih, bağlam ve çapraz doğrulama şarttır.</p>
+    </div>
+    <div class="transition-banner">
+      <span>➡️ Etkinlik Geçişi: Etkinlik 5 (Bilgi Dedektifleri) &amp; Canlı DNS Çözümleme</span>
+      <button class="btn btn-gold" onclick="runDNS()">DNS Simülasyonunu Başlat</button>
+    </div>
+    <div class="sim-box">
+      <div class="controls-row" style="margin-top:0;">
+        <input id="url-in" type="text" value="https://tubitak.gov.tr/tr/haber/turkiyenin-ilk-astronotu-gezeravcinin-donus-yolculugu-basladi" style="flex:1;min-width:260px;padding:9px;border-radius:10px;border:1px solid #334155;color:#0f172a;background:#fff;" />
+        <button class="btn btn-primary" onclick="runDNS()">Çözümle (+10 XP)</button>
+      </div>
+      <canvas id="dnsCanvas" width="1160" height="170" style="margin-top:10px;"></canvas>
+      <p id="url-out" style="font-weight:700;margin:8px 0 0;color:#99f6e4;"></p>
+    </div>
+  </section>
+
+  <section class="grid-2">
+    <div class="card">
+      <h2>Örnek Kaynak Kartları &amp; Arama Operatörü Testi</h2>
+      <div class="pill-row">
+        <button class="pill active" onclick="showCase('ax3',this)">Alper Gezeravcı (Ax-3)</button>
+        <button class="pill" onclick="showCase('sancar',this)">Aziz Sancar (DNA)</button>
+        <button class="pill" onclick="showCase('btk5g',this)">BTK 5G &amp; Fiber</button>
+      </div>
+      <div id="case-box" class="lesson-box"><strong>TÜBİTAK Uzay (Ax-3):</strong> Türkiye'nin ilk insanlı uzay misyonu kapsamında Alper Gezeravcı Uluslararası Uzay İstasyonu görevinde yer almıştır.</div>
+      <div class="controls-row">
+        <label>Arama Operatörü:
+          <select id="op-sel" onchange="showOp()" style="padding:7px;border-radius:8px;">
+            <option value="site">site:gov.tr (Resmî sitelerde ara)</option>
+            <option value="quote">"DNA onarımı" (Tam ifade ara)</option>
+            <option value="pdf">filetype:pdf (Belge türü ara)</option>
+          </select>
+        </label>
+        <input id="op-kw" type="text" value="uzay bilimi" placeholder="Anahtar kelime..." style="padding:7px 10px;border-radius:8px;border:1px solid var(--border);" />
+        <button class="btn btn-outline" onclick="runSearchSim()">Aramayı Dene (+10 XP)</button>
+      </div>
+      <div id="op-out" class="lesson-box" style="margin-top:10px;"></div>
+      <label style="display:block;"><input type="checkbox" class="chk-src" /> Yazar/kurum doğrulandı</label>
+      <label style="display:block;"><input type="checkbox" class="chk-src" /> Tarih &amp; bağlam incelendi</label>
+      <label style="display:block;"><input type="checkbox" class="chk-src" /> İkinci güvenilir kaynakla karşılaştırıldı</label>
+      <button class="btn btn-accent" style="margin-top:8px;" onclick="checkSrc()">Doğrulamayı Kaydet (+20 XP)</button>
+      <p id="src-out" style="font-weight:700;"></p>
+    </div>
+    <div class="card">
+      <h2>Güvenilirlik Puanlayıcı (1–5)</h2>
+      <p>İddia: <em>"İnsan vücudunda 300 kemik vardır."</em></p>
+      <label>Güvenilirlik: <input id="s-rel" type="range" min="1" max="5" value="2" oninput="previewTrust()" /> <span id="v-rel">2</span></label><br/>
+      <label>Güncellik: <input id="s-cur" type="range" min="1" max="5" value="3" oninput="previewTrust()" /> <span id="v-cur">3</span></label><br/>
+      <label>Uygunluk: <input id="s-fit" type="range" min="1" max="5" value="2" oninput="previewTrust()" /> <span id="v-fit">2</span></label><br/>
+      <button class="btn btn-gold" style="margin-top:8px;" onclick="calcTrust()">Puanla (+15 XP)</button>
+      <p id="trust-out" style="font-weight:700;"></p>
+    </div>
+  </section>
+</main>
+<footer>5. Sınıf BTY.5.3 STUDIO (6 Ders Saati • TYMM • EBA/TÜBİTAK/BTK Kaynaklı) • Öğretmen Fikret Çifçi tarafından yapay zeka ile hazırlanmıştır • M. Emin Saraç Anadolu İmam Hatip Lisesi</footer>
+<script src="assets/app.js"></script>
+<script>
+const cases = {
+  ax3: "<strong>TÜBİTAK Uzay (Ax-3):</strong> Türkiye'nin ilk insanlı uzay misyonu kapsamında Alper Gezeravcı Uluslararası Uzay İstasyonu görevinde yer almıştır.",
+  sancar: "<strong>TÜBİTAK / Nobel:</strong> Prof. Dr. Aziz Sancar, DNA onarımı çalışmalarıyla 2015 Nobel Kimya Ödülü'ne layık görülmüştür.",
+  btk5g: "<strong>BTK / Altyapı:</strong> 81 ilde 5G hizmetleri ve 720 bin km'yi aşan fiber altyapı ağ derslerinde somut örnek olarak kullanılır."
+};
+function showCase(k, el) {
+  el.parentElement.querySelectorAll(".pill").forEach(p => p.classList.remove("active"));
+  el.classList.add("active");
+  document.getElementById("case-box").innerHTML = cases[k];
+}
+function buildQuery() {
+  const op = document.getElementById("op-sel").value;
+  const kw = (document.getElementById("op-kw").value || "aglar").trim();
+  if (op === "site") return "site:gov.tr " + kw;
+  if (op === "quote") return '"' + kw + '"';
+  return "filetype:pdf " + kw;
+}
+function showOp() {
+  const q = buildQuery();
+  document.getElementById("op-out").innerHTML = "<strong>Sorgu Önizleme:</strong> <code>" + q + "</code>";
+}
+function runSearchSim() {
+  const op = document.getElementById("op-sel").value;
+  const q = buildQuery();
+  const note = op === "site"
+    ? "Resmî kamu/kurum alan adlarındaki sonuçlar önceliklendirildi."
+    : op === "quote"
+    ? "Kelimelerin birebir aynı sırayla geçtiği sayfalara odaklanıldı."
+    : "Yalnızca PDF rapor, kılavuz ve ders dokümanları filtrelendi.";
+  document.getElementById("op-out").innerHTML = "<strong>Çalıştırılan Sorgu:</strong> <code>" + q + "</code><br/>" + note + " <strong>(+10 XP)</strong>";
+  addXP(10, "Arama Operatörü Ustası", "internet", q);
+}
+let dnsRaf = null;
+function runDNS() {
+  const raw = document.getElementById("url-in").value.trim().toLowerCase();
+  let host = raw.replace(/^https?:\/\//, "").split("/")[0] || "ornek.gov.tr";
+  let t = "Genel/Ticari (.com vb.)";
+  if (host.includes(".gov")) t = "Resmî devlet/kamu kurumu (Yüksek güven)";
+  else if (host.includes(".edu")) t = "Üniversite/akademik kaynak (Yüksek güven)";
+  else if (host.includes(".org")) t = "STK/dernek/vakıf";
+  document.getElementById("url-out").textContent = "Alan Adı: " + host + " • Analiz: " + t;
+  cancelAnimationFrame(dnsRaf);
+  let prog = 0;
+  const c = document.getElementById("dnsCanvas"), ctx = c.getContext("2d");
+  function step() {
+    ctx.clearRect(0, 0, c.width, c.height);
+    const nodes = [{x:160,l:"Tarayıcı"},{x:580,l:"DNS Çözümleyici"},{x:1000,l:"Web Sunucusu"}];
+    ctx.strokeStyle = "#334155"; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(160,76); ctx.lineTo(1000,76); ctx.stroke();
+    const px = 160 + (840 * Math.min(prog, 1));
+    ctx.strokeStyle = "#22c55e"; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(160,76); ctx.lineTo(px,76); ctx.stroke();
+    nodes.forEach((n, idx) => {
+      const active = prog >= idx * 0.45;
+      ctx.fillStyle = active ? "#0f766e" : "#1e293b";
+      ctx.beginPath(); ctx.arc(n.x, 76, 30, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#fff"; ctx.font = "bold 13px sans-serif"; ctx.textAlign = "center"; ctx.fillText(n.l, n.x, 128);
+    });
+    ctx.fillStyle = "#facc15"; ctx.beginPath(); ctx.arc(px, 76, 11, 0, Math.PI * 2); ctx.fill();
+    prog += 0.025;
+    if (prog <= 1.05) dnsRaf = requestAnimationFrame(step);
+  }
+  step();
+  addXP(10, "URL Dedektifi", "internet", host);
+}
+function checkSrc() {
+  const n = document.querySelectorAll(".chk-src:checked").length;
+  const out = document.getElementById("src-out");
+  if (n >= 2) { out.textContent = "Kontrol listesi tamam (" + n + "/3)! (+20 XP)"; addXP(20, "Kaynak Avcısı", "internet", "Kontrol " + n + "/3"); }
+  else { out.textContent = "En az 2 doğrulama ölçütü işaretleyin."; }
+}
+function previewTrust() {
+  document.getElementById("v-rel").textContent = document.getElementById("s-rel").value;
+  document.getElementById("v-cur").textContent = document.getElementById("s-cur").value;
+  document.getElementById("v-fit").textContent = document.getElementById("s-fit").value;
+}
+function calcTrust() {
+  const sum = +document.getElementById("s-rel").value + +document.getElementById("s-cur").value + +document.getElementById("s-fit").value;
+  document.getElementById("trust-out").textContent = "Skor: " + sum + "/15 — Yetişkin insan vücudunda yaklaşık 206 kemik vardır; tek kaynağa güvenmeyin.";
+  addXP(15, "Eleştirel Okur", "internet", "Skor: " + sum + "/15");
+}
+previewTrust(); showOp(); runDNS();
+</script></body></html>

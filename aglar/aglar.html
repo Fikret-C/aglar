@@ -1,0 +1,113 @@
+<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><title>BTY 5.3 STUDIO</title><link rel="stylesheet" href="assets/style.css"/></head><body><header class="topbar"><div class="topbar-inner"><a class="brand" href="index.html">🌐 BTY 5.3 STUDIO • Ağlar ve İletişim</a><nav class="nav-links"><a href="index.html" class="">Ana Sayfa</a>
+<a href="aglar.html" class="active">1. Ağlar & Topoloji Lab</a>
+<a href="baglanti.html" class="">2. Bağlantı & 5G/Fiber Lab</a>
+<a href="internet.html" class="">3. Arama & Doğrulama Lab</a>
+<a href="oyun_merkezi.html" class="">Oyun & Öğretmen Paneli</a></nav><div class="status-bar"><span class="xp-chip" id="top-user">Öğrenci (5-A)</span><span class="xp-chip" id="top-xp">XP: 0 | Rozet: 0</span><button class="btn btn-outline" style="padding:4px 9px;font-size:0.78rem;" onclick="resetAllWithPin()">Sıfırla</button></div></div></header><main class="container">
+  <section class="card">
+    <span class="badge">BTY.5.3.1 • Geniş Konu Anlatımı + Simülasyon 1 &amp; 2</span>
+    <h1>1. Bilgisayar Ağları, Bileşenler ve Ağ Topolojileri</h1>
+    <div class="lesson-box">
+      <h3>Geniş Konu Anlatımı</h3>
+      <p>İletişim duman ve mektuptan telgraf, telefon ve paket anahtarlamalı ağlara evrilmiştir. Bir ağda <strong>istemci</strong> (talep eden), <strong>sunucu</strong> (hizmet/veri sunan), <strong>ethernet kartı (NIC)</strong> (bağlantı hızı ve arayüz), <strong>modem</strong> (sinyal dönüşümü) ve <strong>yönlendirici</strong> (rota seçimi) birlikte çalışır. Dosyalar küçük paketlere bölünür; kaybolan paketler yeniden gönderilir.</p>
+    </div>
+    <div class="transition-banner">
+      <span>➡️ Etkinlik Geçişi: Etkinlik 1 (Dijital Mesajın Yolculuğu) &amp; Destekleme 1</span>
+      <button class="btn btn-accent" onclick="sendBurst()">Paket Simülasyonunu Çalıştır</button>
+    </div>
+    <div class="sim-box">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-bottom:8px;">
+        <strong>🎬 Simülasyon 1: Çoklu Paket Yolculuğu, Kayıp ve Yeniden Gönderim</strong>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <button class="btn btn-primary" onclick="sendBurst()">3 Paket Gönder</button>
+          <button class="btn btn-gold" onclick="dropMode=!dropMode;updLabels();">Paket Kaybı: <span id="d-lbl">KAPALI</span></button>
+          <button class="btn btn-outline" style="color:#fff;" onclick="modemDown=!modemDown;updLabels();">Modem: <span id="m-lbl">AÇIK</span></button>
+        </div>
+      </div>
+      <canvas id="pktCanvas" width="1160" height="230"></canvas>
+      <p id="pkt-log" style="margin:8px 0 0;color:#99f6e4;font-weight:600;">Log: Hazır.</p>
+    </div>
+
+    <div class="transition-banner">
+      <span>➡️ Etkinlik Geçişi: Etkinlik 2 (Sanal Dünyanın Altyapısı — Ağ Yerleşimi)</span>
+      <div>
+        <button class="btn btn-accent" onclick="drawTopo('star')">Yıldız Ağ</button>
+        <button class="btn btn-primary" onclick="drawTopo('ring')">Halka Ağ</button>
+        <button class="btn btn-gold" onclick="drawTopo('mesh')">Örgü (Mesh) Ağ</button>
+      </div>
+    </div>
+    <div class="sim-box">
+      <strong>🎬 Simülasyon 2: Ağ Topolojisi &amp; Merkez Arıza Etkisi</strong>
+      <canvas id="topoCanvas" width="1160" height="200"></canvas>
+      <p id="topo-info" style="margin:8px 0 0;color:#fde68a;font-weight:600;">Yıldız ağda merkez cihaz (switch/router) çalışırken uç cihazlar bağımsız bağlanır.</p>
+    </div>
+  </section>
+
+  <section class="grid-2">
+    <div class="card">
+      <h2>Etkileşimli Bileşen–İşlev Eşleştirme</h2>
+      <div class="match-grid">
+        <select id="m-nic"><option value="">Ethernet Kartı...</option><option value="ok">Ağ arayüzü ve hız</option><option value="no">Dış hat dönüşümü</option></select>
+        <button class="btn btn-outline" onclick="checkMatch('m-nic','ok','m-res1')">Kontrol</button>
+        <select id="m-modem"><option value="">Modem...</option><option value="no">Sadece ekran parlaklığı</option><option value="ok">Hat sinyalini dönüştürür</option></select>
+        <button class="btn btn-outline" onclick="checkMatch('m-modem','ok','m-res2')">Kontrol</button>
+      </div>
+      <p id="m-res1" style="font-weight:700;"></p><p id="m-res2" style="font-weight:700;"></p>
+      <div class="pill-row">
+        <button class="pill active" onclick="setFrayer('LAN',this)">LAN</button>
+        <button class="pill" onclick="setFrayer('MAN',this)">MAN</button>
+        <button class="pill" onclick="setFrayer('WAN',this)">WAN</button>
+        <button class="pill" onclick="setFrayer('PAN',this)">PAN</button>
+      </div>
+      <div id="frayer-out" class="lesson-box"><strong>LAN:</strong> Sınıf/okul içi yerel ağ. <em>Örnek:</em> BT laboratuvarı. <em>Örnek olmayan:</em> Kıtalar arası fiber omurga.</div>
+    </div>
+    <div class="card">
+      <h2>BTY.5.3.1 Değerlendirme (6 Soru)</h2>
+      <div id="q-aglar-box"></div>
+    </div>
+  </section>
+</main><footer>5. Sınıf BTY.5.3 STUDIO (6 Ders Saati • TYMM • EBA/TÜBİTAK/BTK Kaynaklı) • Öğretmen Fikret Çifçi tarafından yapay zeka ile hazırlanmıştır • M. Emin Saraç Anadolu İmam Hatip Lisesi</footer><script src="assets/app.js"></script><script>
+const frMap={
+  LAN:"<strong>LAN:</strong> Yerel Alan Ağı (ev, sınıf, okul). <em>Örnek:</em> BT sınıfı. <em>Örnek olmayan:</em> İnternet omurgası.",
+  MAN:"<strong>MAN:</strong> Metropol Alan Ağı (şehir geneli). <em>Örnek:</em> Belediye kampüs ağı. <em>Örnek olmayan:</em> Kulaklık-telefon.",
+  WAN:"<strong>WAN:</strong> Geniş Alan Ağı (ülkeler/kıtalar). <em>Örnek:</em> İnternet. <em>Örnek olmayan:</em> Tek oda kablosu.",
+  PAN:"<strong>PAN:</strong> Kişisel Alan Ağı (birkaç metre). <em>Örnek:</em> Akıllı saat-telefon. <em>Örnek olmayan:</em> Uydu ağı."
+};
+function setFrayer(k,el){el.parentElement.querySelectorAll('.pill').forEach(p=>p.classList.remove('active'));el.classList.add('active');document.getElementById('frayer-out').innerHTML=frMap[k];}
+function checkMatch(selId,ans,outId){const ok=document.getElementById(selId).value===ans;document.getElementById(outId).textContent=ok?"Doğru eşleştirme! (+10 XP)":"Tekrar dene.";if(ok)addXP(10,"Eşleştirme Ustası","aglar","Bileşen eşleşti");}
+let dropMode=false, modemDown=false, pkts=[], raf=null;
+function updLabels(){document.getElementById("d-lbl").textContent=dropMode?"AÇIK":"KAPALI";document.getElementById("m-lbl").textContent=modemDown?"ARIZALI":"AÇIK";}
+const cv=document.getElementById("pktCanvas"), ctx=cv.getContext("2d");
+function sendBurst(){pkts=[{id:"P1",x:120,y:92,c:"#38bdf8",r:0,done:false},{id:"P2",x:65,y:120,c:"#a78bfa",r:0,done:false},{id:"P3",x:15,y:148,c:"#facc15",r:0,done:false}];cancelAnimationFrame(raf);loopPkts();}
+function loopPkts(){
+  ctx.clearRect(0,0,cv.width,cv.height); ctx.strokeStyle="#475569"; ctx.lineWidth=5; ctx.beginPath(); ctx.moveTo(120,120); ctx.lineTo(1040,120); ctx.stroke();
+  [{x:120,l:"İstemci",c:"#0284c7"},{x:580,l:modemDown?"Modem ARIZA":"Modem/Router",c:modemDown?"#dc2626":"#0d9488"},{x:1040,l:"Sunucu",c:"#d97706"}].forEach(n=>{ctx.fillStyle=n.c;ctx.beginPath();ctx.arc(n.x,120,32,0,Math.PI*2);ctx.fill();ctx.fillStyle="#fff";ctx.font="bold 13px sans-serif";ctx.textAlign="center";ctx.fillText(n.l,n.x,172);});
+  let allDone=true, log="";
+  pkts.forEach(p=>{if(!p.done){allDone=false;p.x+=5.5;if(modemDown&&p.x>=536){p.x=536;log="Modem arızası: paketler bekletiliyor.";}else if(dropMode&&p.r===0&&p.x>490&&p.x<510){p.r=1;p.x=120;log=p.id+" kayboldu, yeniden gönderiliyor!";}if(p.x>=1040){p.x=1040;p.done=true;addXP(10,"Paket Mühendisi","aglar",p.id+" iletildi");}}ctx.fillStyle=p.c;ctx.fillRect(p.x-22,p.y-13,44,24);ctx.fillStyle="#0f172a";ctx.font="bold 12px sans-serif";ctx.textAlign="center";ctx.fillText(p.id,p.x,p.y+3);});
+  document.getElementById("pkt-log").textContent="Log: "+(log||(allDone&&pkts.length?"Tüm paketler ulaştı! (+30 XP)":"Aktarım sürüyor..."));
+  if(!allDone) raf=requestAnimationFrame(loopPkts);
+}
+const tcv=document.getElementById("topoCanvas"), tctx=tcv.getContext("2d");
+function drawTopo(mode){
+  tctx.clearRect(0,0,tcv.width,tcv.height);
+  const pts=[{x:260,y:100},{x:580,y:45},{x:900,y:100},{x:580,y:155}];
+  const hub={x:580,y:100};
+  tctx.strokeStyle="#38bdf8"; tctx.lineWidth=3;
+  if(mode==="star"){pts.forEach(p=>{tctx.beginPath();tctx.moveTo(hub.x,hub.y);tctx.lineTo(p.x,p.y);tctx.stroke();});document.getElementById("topo-info").textContent="Yıldız Topoloji: Merkez switch/router üzerinden kolay yönetim; merkez bozulursa ağ etkilenir.";}
+  if(mode==="ring"){for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length];tctx.beginPath();tctx.moveTo(a.x,a.y);tctx.lineTo(b.x,b.y);tctx.stroke();}document.getElementById("topo-info").textContent="Halka Topoloji: Veri tek yönde dolaşır; kopma durumunda yedek hat gerekebilir.";}
+  if(mode==="mesh"){for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){tctx.beginPath();tctx.moveTo(pts[i].x,pts[i].y);tctx.lineTo(pts[j].x,pts[j].y);tctx.stroke();}document.getElementById("topo-info").textContent="Örgü (Mesh) Topoloji: Çoklu alternatif yol sayesinde arızaya en dayanıklı yapıdır.";}
+  if(mode==="star"){tctx.fillStyle="#f59e0b";tctx.beginPath();tctx.arc(hub.x,hub.y,22,0,Math.PI*2);tctx.fill();}
+  pts.forEach((p,i)=>{tctx.fillStyle="#22c55e";tctx.beginPath();tctx.arc(p.x,p.y,18,0,Math.PI*2);tctx.fill();tctx.fillStyle="#fff";tctx.font="bold 12px sans-serif";tctx.textAlign="center";tctx.fillText("PC"+(i+1),p.x,p.y+4);});
+  addXP(5,"Topoloji Kaşifi","aglar",mode);
+}
+const qs=[
+  {q:"1) Yerel ağda cihazlar birbirini görüyor ama internete çıkılamıyor. İlk kontrol neresidir?",o:["Modem ve dış hat","Klavye","Monitör"],a:0},
+  {q:"2) Ağ bağlantı hızını ve arayüzü etkileyen donanım hangisidir?",o:["Ethernet kartı","Hoparlör","Tarayıcı"],a:0},
+  {q:"3) Dosyanın ağda küçük parçalara bölünmesi nedir?",o:["Paketleme","Biçimlendirme","Sıkıştırma"],a:0},
+  {q:"4) Arızaya en dayanıklı çoklu yol topolojisi hangisidir?",o:["Örgü (Mesh)","Tek hat","Seri kablo"],a:0},
+  {q:"5) İstemci-sunucu yapısında hizmeti sunan hangisidir?",o:["Sunucu","Fare","Kablo bağı"],a:0},
+  {q:"6) Paket kaybında güvenilir aktarım ne yapar?",o:["Yeniden gönderir","Ekranı kapatır","IP siler"],a:0}
+];
+const box=document.getElementById("q-aglar-box");
+qs.forEach((it,i)=>{const d=document.createElement("div");d.innerHTML="<p style='font-weight:700;margin:6px 0 2px;'>"+it.q+"</p>";it.o.forEach((op,oi)=>{const b=document.createElement("button");b.className="quiz-option";b.textContent=op;b.onclick=()=>{b.classList.add(oi===it.a?"correct":"wrong");if(oi===it.a)addXP(10,"Ağ Uzmanı","aglar","Soru "+(i+1));};d.appendChild(b);});box.appendChild(d);});
+sendBurst(); cancelAnimationFrame(raf); drawTopo("star");
+</script></body></html>
